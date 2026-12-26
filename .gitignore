@@ -1,0 +1,13 @@
+# Dependensi (dipasang ulang dengan: npm install)
+node_modules/
+
+# Rahasia / konfigurasi lokal
+.env
+.env.*
+!.env.example
+
+# Log & berkas sementara
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
