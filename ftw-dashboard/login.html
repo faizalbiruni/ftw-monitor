@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Login admin FTW Monitor PLN UP3 Garut — masukkan username dan password untuk membuka dashboard kesiapan kerja.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230B5C8E'/%3E%3Cpath d='M22 7 12 22h7l-2 11 11-16h-7z' fill='%23FFC72C'/%3E%3C/svg%3E">
+<title>Login Admin - FTW Monitor PLN UP3 Garut</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="login">
+<div class="login-wrap">
+  <div class="login-brand">
+    <div class="login-logo">
+      <svg width="52" height="52" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#FFC72C"/>
+        <path d="M22 7 12 22h7l-2 11 11-16h-7z" fill="#0B5C8E"/>
+      </svg>
+      <div>
+        <b>FTW Monitor</b>
+        <span>PLN UP3 Garut</span>
+      </div>
+    </div>
+    <h1>Kesiapan Kerja<br>Sebelum Bekerja</h1>
+    <p>Pantau absensi safety briefing, hasil Fit-to-Work (TL K3L), notifikasi WhatsApp, dan sensor kiosk secara real-time.</p>
+    <ul class="login-points">
+      <li>Pemeriksaan suhu, nadi, SpO2, dan tensi petugas</li>
+      <li>Status FIT, FIT WITH NOTE, dan UNFIT otomatis</li>
+      <li>Data sensor kiosk ESP32 masuk langsung ke dashboard</li>
+    </ul>
+    <div class="login-badge">Area terbatas · Admin</div>
+  </div>
+
+  <div class="login-panel">
+    <div class="login-head">
+      <div class="login-kicker">Login Admin</div>
+      <h2>Masuk ke Dashboard</h2>
+      <p class="muted">Gunakan username dan password admin untuk melanjutkan.</p>
+    </div>
+
+    <form id="loginForm" class="login-form" novalidate>
+      <label class="field" for="loginUser">
+        Username
+        <input id="loginUser" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Masukkan username" required autofocus>
+      </label>
+      <label class="field" for="loginPass">
+        Password
+        <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
+      </label>
+      <label class="login-show" for="loginShow">
+        <input id="loginShow" type="checkbox">
+        Tampilkan password
+      </label>
+      <div id="loginError" class="form-error" role="alert" hidden></div>
+      <button id="loginBtn" class="btn login-btn" type="submit">Masuk</button>
+    </form>
+
+    <p id="loginInfo" class="login-info muted"></p>
+    <p class="login-hint">Akun bawaan: <code>admin</code> / <code>admin123</code>. Ganti lewat env <code>ADMIN_USER</code> dan <code>ADMIN_PASS</code> di server.</p>
+  </div>
+</div>
+<script src="js/auth.js"></script>
+</body>
+</html>

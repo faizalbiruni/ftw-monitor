@@ -7,7 +7,9 @@ Dashboard kesiapan kerja (Fit-to-Work) statis + server lokal untuk menerima data
 | Berkas | Fungsi |
 |---|---|
 | `ftw-dashboard/` | Dashboard statis (HTML + `css/style.css` + `js/app.js`) |
-| `server.js` | Server lokal: menyajikan dashboard, menerima data sensor, menyiarkan live (SSE) |
+| `ftw-dashboard/login.html` | Halaman login admin sebelum masuk dashboard |
+| `ftw-dashboard/js/auth.js` | Logika login, cek sesi, dan logout di browser |
+| `server.js` | Server lokal: menyajikan dashboard, login admin, menerima data sensor, menyiarkan live (SSE) |
 | `tools/simulator.js` | Pengirim data suhu dummy (pengganti ESP32 untuk uji coba) |
 | `package.json` | Daftar paket & skrip (`npm start`, `npm run sim`) |
 
@@ -37,9 +39,28 @@ npm install express
 node server.js
 ```
 
-Buka di browser: `http://localhost:3000/index.html`
+Buka di browser: `http://localhost:3000/login.html` (atau `http://localhost:3000/`).
 
-Dari perangkat lain di jaringan yang sama, gunakan alamat **LAN** yang dicetak server, misalnya `http://192.168.1.10:3000/index.html`. Jika belum bisa diakses, izinkan port 3000 di Windows Firewall (PowerShell sebagai Administrator):
+**Login admin bawaan:**
+
+| Username | Password |
+|---|---|
+| `admin` | `admin123` |
+
+Masukkan username & password di halaman login, lalu dashboard terbuka. Sebelum login, semua halaman dashboard (`index.html`, `absensi.html`, `whatsapp.html`, `lainnya.html`) dan API data akan diarahkan/ditolak server. Tombol **Keluar** ada di bagian bawah sidebar untuk logout.
+
+Ganti akun admin lewat environment variable sebelum menjalankan server:
+
+```powershell
+$env:ADMIN_USER = "admin-upt"
+$env:ADMIN_PASS = "password-kuat-anda"
+node server.js
+```
+
+> Catatan: sesi login disimpan di memori server (berlaku 8 jam; restart server = semua admin harus login ulang).
+> Bila dashboard dibuka langsung dari file (`file://`) atau di-hosting statis tanpa `server.js`, login diperiksa di browser memakai akun demo `admin` / `admin123`.
+
+Dari perangkat lain di jaringan yang sama, gunakan alamat **LAN** yang dicetak server, misalnya `http://192.168.1.10:3000/login.html`. Jika belum bisa diakses, izinkan port 3000 di Windows Firewall (PowerShell sebagai Administrator):
 
 ```powershell
 netsh advfirewall firewall add rule name="FTW Dashboard" dir=in action=allow protocol=TCP localport=3000
@@ -71,7 +92,7 @@ node tools/simulator.js --key rahasia-kiosk --device kiosk-sim
 node tools/simulator.js --help
 ```
 
-> Dashboard yang dibuka langsung dari file (`file:///.../index.html`) tetap berjalan dengan data contoh.
+> Dashboard yang dibuka langsung dari file (`file:///.../login.html`) tetap berjalan dengan data contoh.
 > Data live hanya aktif bila dashboard dibuka lewat `http://localhost:3000` (atau IP server).
 
 ## 4. API server
@@ -80,11 +101,16 @@ Semua endpoint ada di `http://<IP-PC>:3000`.
 
 | Method | Endpoint | Keterangan |
 |---|---|---|
-| `POST` | `/api/readings` | Menerima data sensor. Header `X-API-Key` wajib. |
-| `GET` | `/api/latest` | Pembacaan terakhir. |
-| `GET` | `/api/history?limit=50` | Riwayat pembacaan (maks. 500 di memori). |
-| `GET` | `/api/stream` | Siaran real-time (SSE) untuk dashboard. |
-| `GET` | `/api/health` | Status server & jumlah dashboard terhubung. |
+| `POST` | `/api/login` | Login admin (`username`, `password`); memasang cookie sesi HttpOnly. |
+| `POST` | `/api/logout` | Menghapus sesi admin. |
+| `GET` | `/api/me` | Cek sesi admin yang aktif (`401` bila belum login). |
+| `POST` | `/api/readings` | Menerima data sensor. Header `X-API-Key` wajib (tanpa sesi admin). |
+| `GET` | `/api/latest` | Pembacaan terakhir. Wajib login admin. |
+| `GET` | `/api/history?limit=50` | Riwayat pembacaan (maks. 500 di memori). Wajib login admin. |
+| `GET` | `/api/stream` | Siaran real-time (SSE) untuk dashboard. Wajib login admin. |
+| `GET` | `/api/health` | Status server & jumlah dashboard terhubung (publik). |
+
+Endpoint dashboard (`/api/latest`, `/api/history`, `/api/stream`) memakai cookie sesi `ftw_session` yang dipasang oleh `/api/login`. Percobaan login yang salah dibatasi maksimal 5 kali per 10 menit per IP (setelah itu dibalas `429`).
 
 Contoh body `POST /api/readings`:
 
@@ -158,4 +184,5 @@ node tools/simulator.js --key kunci-rahasia-baru
 - Data pembacaan disimpan **di memori** server; riwayat hilang saat server dimatikan. Untuk penyimpanan permanen, tambahkan database (misalnya SQLite/Neon).
 - Tensi dan catatan asesmen tetap diinput manual di dashboard; saat ini perubahan manual hanya tersimpan di memori browser.
 - Jika nanti dashboard di-hosting di HTTPS (misalnya Vercel), ESP32 harus mengirim ke endpoint HTTPS dan browser tidak bisa memanggil server `http://` lokal (mixed content).
-- Server ini ditujukan untuk jaringan lokal kiosk; jangan buka port 3000 ke internet tanpa autentikasi tambahan.
+- Server ini ditujukan untuk jaringan lokal kiosk; jangan buka port 3000 ke internet tanpa HTTPS dan penggantian password admin (`ADMIN_PASS`).
+- Akun admin bawaan (`admin` / `admin123`) hanya untuk demo; ganti sebelum dipakai di lapangan. Cookie sesi belum bertanda `Secure` karena server LAN berjalan di HTTP biasa.

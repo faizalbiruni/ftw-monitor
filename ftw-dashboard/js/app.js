@@ -508,9 +508,19 @@ function simpanTensi() {
   toast(`Pemeriksaan ${p.nama} disimpan · Tensi ${sys}/${dia} mmHg: ${hasil}${p.catatan !== '-' ? ' · Catatan: ' + p.catatan : ''}`);
 }
 function render() { $('main').innerHTML = PAGES[document.body.dataset.page](); }
-const cur = (location.pathname.split('/').pop() || 'index.html') + location.search;
-$('#sidebar').innerHTML = `<div class="logo"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#FFC72C"/><path d="M22 7 12 22h7l-2 11 11-16h-7z" fill="#0B5C8E"/></svg><div><b>FTW Monitor</b><div style="font-size:12px;opacity:.85">PLN UP3 Garut</div></div></div>
-  <nav>${MENU.map(m => `<a href="${m[0]}" class="${m[0] === cur ? 'active' : ''}">${m[1]}</a>`).join('')}</nav>`;
+function pasangSidebar() {
+  const cur = (location.pathname.split('/').pop() || 'index.html') + location.search;
+  const user = (typeof authUsername === 'function' && authUsername()) || 'admin';
+  $('#sidebar').innerHTML = `<div class="logo"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#FFC72C"/><path d="M22 7 12 22h7l-2 11 11-16h-7z" fill="#0B5C8E"/></svg><div><b>FTW Monitor</b><div style="font-size:12px;opacity:.85">PLN UP3 Garut</div></div></div>
+  <nav>${MENU.map(m => `<a href="${m[0]}" class="${m[0] === cur ? 'active' : ''}">${m[1]}</a>`).join('')}</nav>
+  <div class="side-foot">
+    <div class="side-user">
+      <span class="side-avatar" aria-hidden="true">${esc((user.charAt(0) || 'A').toUpperCase())}</span>
+      <div><small>Admin</small><b id="sideUserNama">${esc(user)}</b></div>
+    </div>
+    <button class="side-logout" type="button" onclick="keluarAdmin()" title="Keluar dari dashboard">Keluar</button>
+  </div>`;
+}
 
 /* ---------- Integrasi data sensor live dari server lokal ---------- */
 function terapkanReading(d) {
@@ -539,7 +549,33 @@ function mulaiLiveSensor() {
   const es = new EventSource('/api/stream');
   es.onopen = () => { LIVE.online = true; LIVE.pernah = true; LIVE.gagal = false; render(); };
   es.onmessage = ev => { try { terapkanReading(JSON.parse(ev.data)); } catch (e) { /* abaikan data rusak */ } };
-  es.onerror = () => { LIVE.online = false; LIVE.gagal = true; render(); };
+  es.onerror = () => {
+    LIVE.online = false; LIVE.gagal = true; render();
+    // Sesi bisa saja habis / di-logout: cek lalu arahkan ke halaman login
+    if (typeof cekSesiServer === 'function') cekSesiServer();
+  };
 }
-render();
-mulaiLiveSensor();
+
+async function mulaiDashboard() {
+  pasangSidebar();
+  render();
+  mulaiLiveSensor();
+  if (typeof cekStatusLogin === 'function') {
+    const st = await cekStatusLogin();
+    if (st && st.login && st.username) {
+      const nama = document.getElementById('sideUserNama');
+      if (nama) nama.textContent = st.username;
+      const avatar = document.querySelector('.side-avatar');
+      if (avatar) avatar.textContent = (st.username.charAt(0) || 'A').toUpperCase();
+    }
+  }
+}
+
+(async function mulai() {
+  if (typeof jagaHalaman === 'function') {
+    let boleh = false;
+    try { boleh = await jagaHalaman(); } catch (e) { boleh = false; }
+    if (!boleh) return;
+  }
+  await mulaiDashboard();
+})();
