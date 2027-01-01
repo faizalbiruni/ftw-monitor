@@ -141,7 +141,7 @@ code { background: #F1F5F9; padding: 2px 6px; border-radius: 6px; font-size: 12p
 .FIT, .Hadir, .Terkirim, .Dibaca { background: #E3F4EA; color: #176B40; }
 .NOTE, .Terlambat { background: #FFF1D1; color: #7A4E00; }
 .UNFIT, .Gagal { background: #FDE7E5; color: #A3231B; }
-.Belum { background: #E8EDF2; color: #3B4B57; }
+.Belum, .Dilewati { background: #E8EDF2; color: #3B4B57; }
 
 /* ---------- Peringatan / notifikasi ---------- */
 .msg { border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; line-height: 1.5; border-left: 4px solid var(--line); background: #F7FAFD; }
@@ -229,6 +229,16 @@ code { background: #F1F5F9; padding: 2px 6px; border-radius: 6px; font-size: 12p
 .mini-edit { border: 0; background: #EEF3F8; color: var(--accent); width: 22px; height: 22px; padding: 0; margin-left: 4px; border-radius: 6px; font-size: 12px; line-height: 1; cursor: pointer; vertical-align: middle; }
 .mini-edit:hover { background: #DCEAF5; }
 .mini-edit:focus-visible { outline: 2px solid var(--yellow); outline-offset: 1px; }
+/* ---------- Status & tombol kirim ulang WhatsApp di tabel ---------- */
+.wa-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.mini-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 26px; padding: 0 9px; border: 1px solid #C5D0D9; border-radius: 8px;
+  background: #fff; color: var(--accent); font: inherit; font-size: 11.5px; font-weight: 600;
+  white-space: nowrap; cursor: pointer; transition: background 0.12s ease, border-color 0.12s ease;
+}
+.mini-btn:hover { background: #EAF4FB; border-color: #9FC0D8; }
+.mini-btn:focus-visible { outline: 2px solid var(--yellow); outline-offset: 1px; }
 @media (max-width: 1350px) {
   .vital-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

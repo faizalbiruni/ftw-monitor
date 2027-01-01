@@ -7,13 +7,13 @@
 
 /* ===== 1. DATA CONTOH (ganti di sini; semua halaman ikut berubah) ===== */
 const P = [
-  {jam:'06.48',nama:'Asep R.',kartu:'04:A1:2F:9C',suhu:36.4,nadi:78,spo2:98,tensi:'118/76',catatan:'APD lengkap',tidur:7,lelah:'Rendah',nyeri:false,apd:true,status:'FIT',hadir:'Hadir'},
-  {jam:'06.51',nama:'Dede K.',kartu:'04:B7:11:3E',suhu:36.8,nadi:96,spo2:97,tensi:'132/84',catatan:'Tidur 5 jam',tidur:5,lelah:'Sedang',nyeri:false,apd:true,status:'NOTE',hadir:'Hadir'},
-  {jam:'06.53',nama:'Wawan S.',kartu:'04:C2:5A:77',suhu:37.9,nadi:104,spo2:94,tensi:'148/94',catatan:'Kelelahan tinggi',tidur:4,lelah:'Tinggi',nyeri:false,apd:true,status:'UNFIT',hadir:'Hadir'},
-  {jam:'06.58',nama:'Eko P.',kartu:'04:D9:0B:42',suhu:36.7,nadi:71,spo2:98,tensi:'116/74',catatan:'APD lengkap',tidur:7,lelah:'Rendah',nyeri:false,apd:true,status:'FIT',hadir:'Hadir'},
-  {jam:'07.04',nama:'Yayan M.',kartu:'04:E3:68:1D',suhu:36.6,nadi:74,spo2:99,tensi:'120/80',catatan:'APD tidak lengkap',tidur:6.5,lelah:'Rendah',nyeri:false,apd:false,status:'FIT',hadir:'Terlambat'},
-  {jam:'07.09',nama:'Rudi H.',kartu:'04:F1:C4:8A',suhu:36.5,nadi:82,spo2:98,tensi:'124/82',catatan:'Nyeri otot, APD kurang',tidur:6,lelah:'Sedang',nyeri:true,apd:false,status:'NOTE',hadir:'Terlambat'},
-  {jam:'-',nama:'Hendra T.',kartu:'04:A8:3D:15',suhu:null,nadi:null,spo2:null,tensi:'-',catatan:'-',tidur:null,lelah:null,nyeri:false,apd:true,status:null,hadir:'Belum'}
+  {jam:'06.48',nama:'Asep R.',kartu:'04:A1:2F:9C',suhu:36.4,nadi:78,spo2:98,tensi:'118/76',catatan:'APD lengkap',tidur:7,lelah:'Rendah',nyeri:false,apd:true,status:'FIT',hadir:'Hadir',wa:'Dilewati'},
+  {jam:'06.51',nama:'Dede K.',kartu:'04:B7:11:3E',suhu:36.8,nadi:96,spo2:97,tensi:'132/84',catatan:'Tidur 5 jam',tidur:5,lelah:'Sedang',nyeri:false,apd:true,status:'NOTE',hadir:'Hadir',wa:'Terkirim'},
+  {jam:'06.53',nama:'Wawan S.',kartu:'04:C2:5A:77',suhu:37.9,nadi:104,spo2:94,tensi:'148/94',catatan:'Kelelahan tinggi',tidur:4,lelah:'Tinggi',nyeri:false,apd:true,status:'UNFIT',hadir:'Hadir',wa:'Terkirim'},
+  {jam:'06.58',nama:'Eko P.',kartu:'04:D9:0B:42',suhu:36.7,nadi:71,spo2:98,tensi:'116/74',catatan:'APD lengkap',tidur:7,lelah:'Rendah',nyeri:false,apd:true,status:'FIT',hadir:'Hadir',wa:'Dilewati'},
+  {jam:'07.04',nama:'Yayan M.',kartu:'04:E3:68:1D',suhu:36.6,nadi:74,spo2:99,tensi:'120/80',catatan:'APD tidak lengkap',tidur:6.5,lelah:'Rendah',nyeri:false,apd:false,status:'FIT',hadir:'Terlambat',wa:'Dilewati'},
+  {jam:'07.09',nama:'Rudi H.',kartu:'04:F1:C4:8A',suhu:36.5,nadi:82,spo2:98,tensi:'124/82',catatan:'Nyeri otot, APD kurang',tidur:6,lelah:'Sedang',nyeri:true,apd:false,status:'NOTE',hadir:'Terlambat',wa:'Gagal'},
+  {jam:'-',nama:'Hendra T.',kartu:'04:A8:3D:15',suhu:null,nadi:null,spo2:null,tensi:'-',catatan:'-',tidur:null,lelah:null,nyeri:false,apd:true,status:null,hadir:'Belum',wa:'Dilewati'}
 ];
 const WA = [
   {jam:'06.53',penerima:'TL K3L',isi:'Wawan S. · UNFIT',status:'Terkirim',detik:2.8},
@@ -46,7 +46,7 @@ const KIOSK = {
 const MENU = [['index.html','Dashboard'],['absensi.html','Absensi Safety Briefing'],['lainnya.html?p=hasil','Hasil Fit-to-Work'],
   ['lainnya.html?p=ergonomi','Asesmen Ergonomi'],['whatsapp.html','Notifikasi WhatsApp'],['lainnya.html?p=laporan','Laporan & Evidence SMK3L'],
   ['lainnya.html?p=personel','Data Personel'],['lainnya.html?p=kiosk','Perangkat Kiosk']];
-const TXT = {FIT:'FIT',NOTE:'FIT WITH NOTE',UNFIT:'UNFIT',Hadir:'Hadir',Terlambat:'Terlambat',Belum:'Belum hadir',Terkirim:'Terkirim',Dibaca:'Dibaca',Gagal:'Gagal'};
+const TXT = {FIT:'FIT',NOTE:'FIT WITH NOTE',UNFIT:'UNFIT',Hadir:'Hadir',Terlambat:'Terlambat',Belum:'Belum hadir',Terkirim:'Terkirim',Dibaca:'Dibaca',Gagal:'Gagal',Dilewati:'Dilewati'};
 
 /* ===== 2. KOMPONEN KECIL ===== */
 const $ = s => document.querySelector(s);
@@ -60,10 +60,11 @@ const table = (cols, rows) => `<div class="scroll"><table><thead><tr>${cols.map(
 const bar = (l, a, b) => `<div class="row"><span>${l}</span><b>${a} / ${b}</b></div><div class="bar"><i style="width:${b ? Math.round(a / b * 100) : 0}%"></i></div>`;
 const tgl = new Date().toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 const periksa = () => P.filter(p => p.suhu);
-const COLS = ['Jam','Petugas','Suhu','Nadi','SpO2','Tensi','Catatan asesmen','Status'];
+const COLS = ['Jam','Petugas','Suhu','Nadi','SpO2','Tensi','Catatan asesmen','Status','WhatsApp'];
 const rowTensi = p => `${p.tensi}${p.tensiManual ? ' <span class="tag-manual">manual</span>' : ''} <button class="mini-edit" type="button" title="Input tensi manual untuk ${p.nama}" aria-label="Input tensi manual ${p.nama}" onclick="bukaTensi('${p.kartu}')">✎</button>`;
 const rowCatatan = p => `${esc(p.catatan)}${p.catatanManual ? ' <span class="tag-manual">manual</span>' : ''} <button class="mini-edit" type="button" title="Edit catatan asesmen ${p.nama}" aria-label="Edit catatan asesmen ${p.nama}" onclick="bukaTensi('${p.kartu}','catatan')">✎</button>`;
-const rowP = p => [p.jam, `<b>${p.nama}</b>`, p.suhu + ' °C', p.nadi + ' bpm', p.spo2 + '%', rowTensi(p), rowCatatan(p), chip(p.status)];
+const rowWA = p => `<div class="wa-cell">${chip(p.wa || 'Dilewati')}<button class="mini-btn" type="button" title="Kirim ulang pesan WhatsApp untuk ${p.nama}" aria-label="Kirim ulang pesan WhatsApp ${p.nama}" onclick="kirimUlangWA('${p.kartu}')">↻ Kirim ulang</button></div>`;
+const rowP = p => [p.jam, `<b>${p.nama}</b>`, p.suhu + ' °C', p.nadi + ' bpm', p.spo2 + '%', rowTensi(p), rowCatatan(p), chip(p.status), rowWA(p)];
 let filter = 'semua';
 
 /* ===== Daftar petugas per kategori (ditampilkan saat kartu KPI diklik) ===== */
@@ -240,7 +241,7 @@ const PAGES = {
   dash: () => head('Dashboard Kesiapan Kerja', tgl + (LIVE.mode === 'live' ? ' · Data sensor live' : ' · Data contoh'), '<button class="btn" onclick="location.href=\'lainnya.html?p=laporan\'">Ekspor Laporan</button>') +
     liveBar() +
     `<div class="grid kpi cols-5">${kpi('Hadir Safety Briefing', hadir() + ' / ' + P.length, 'Sudah tap kartu RFID', '#1B7F4B', '✅', 'hadir')}${kpi('FIT', n(p => p.status === 'FIT'), 'Laik bekerja', '#1B7F4B', '✅', 'fit')}${kpi('FIT WITH NOTE', n(p => p.status === 'NOTE'), 'Perlu evaluasi', '#8A5A00', '⚠️', 'note')}${kpi('UNFIT', n(p => p.status === 'UNFIT'), 'Tidak laik bekerja', '#B3261E', '❌', 'unfit')}${kpi('Belum Hadir', n(p => p.hadir === 'Belum'), 'Belum tap kartu', '#4A5B68', '⏳', 'belum')}</div>` +
-    `<div class="card"><h2>Hasil Pemeriksaan Terbaru</h2><p class="table-hint muted">Suhu, nadi, dan SpO2 masuk otomatis dari sensor kiosk. Tensi dan catatan asesmen diisi manual lewat tombol <b>✎</b> pada kolom Tensi atau Catatan asesmen.</p>${table(COLS, periksa().map(rowP))}</div>` +
+    `<div class="card"><h2>Hasil Pemeriksaan Terbaru</h2><p class="table-hint muted">Suhu, nadi, dan SpO2 masuk otomatis dari sensor kiosk. Tensi dan catatan asesmen diisi manual lewat tombol <b>✎</b> pada kolom Tensi atau Catatan asesmen. Kolom WhatsApp menampilkan status pesan (Terkirim/Gagal/Dilewati) dengan tombol <b>↻ Kirim ulang</b>.</p>${table(COLS, periksa().map(rowP))}</div>` +
     vital() +
     `<div class="grid trio">
       <div class="card"><h2>Peringatan Dini WhatsApp</h2><div class="msg-grid">${P.filter(p => p.status === 'UNFIT' || p.status === 'NOTE').map(p =>
@@ -324,6 +325,20 @@ function kirimUji() { // simulasi saja; pengiriman asli perlu server (lihat penj
   WA.unshift({jam:new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}), penerima:'TL K3L', isi:'Pesan uji', status:'Terkirim', detik:+(2 + Math.random() * 2).toFixed(1)});
   render();
   toast('Pesan uji dikirim ke TL K3L');
+}
+/* Kirim ulang pesan WhatsApp untuk satu petugas (simulasi) */
+function kirimUlangWA(kartu) {
+  const p = P.find(x => x.kartu === kartu);
+  if (!p) return;
+  const sebelumnya = p.wa || 'Dilewati';
+  const jam = new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+  const detik = +(1.8 + Math.random() * 2.2).toFixed(1);
+  const statusTeks = TXT[p.status] || 'Belum diperiksa';
+  p.wa = 'Terkirim';
+  p.waUlang = true;
+  WA.unshift({jam, penerima:'TL K3L', isi:`${p.nama} · ${statusTeks}`, status:'Terkirim', detik});
+  render();
+  toast(`Pesan WhatsApp untuk ${p.nama} dikirim ulang (${sebelumnya} → Terkirim) · ${detik} dtk`);
 }
 function unduh() {
   const baris = [['Jam','Petugas','Suhu','Nadi','SpO2','Tensi','Catatan','Status'], ...periksa().map(p => [p.jam, p.nama, p.suhu, p.nadi, p.spo2, p.tensi, p.catatan, TXT[p.status]])];
